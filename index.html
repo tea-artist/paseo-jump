@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>打开 Paseo 会话</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; margin: 0;
+    background: light-dark(#f5f5f7, #1c1c1e);
+    color: light-dark(#1d1d1f, #f5f5f7);
+  }
+  .card {
+    text-align: center; padding: 48px 32px; max-width: 420px;
+  }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; }
+  p { font-size: 15px; line-height: 1.6; margin: 0 0 28px; opacity: .65; }
+  .btn {
+    display: block; box-sizing: border-box; width: 100%;
+    padding: 14px 28px; margin-bottom: 14px;
+    border-radius: 12px; font-size: 16px; font-weight: 600;
+    text-decoration: none; cursor: pointer; border: none;
+  }
+  .primary { background: #0071e3; color: #fff; }
+  .secondary {
+    background: transparent; color: #0071e3;
+    border: 1px solid light-dark(#d2d2d7, #48484a);
+    font-weight: 500;
+  }
+  .err { color: #d70015; font-size: 15px; }
+  code { font-size: 12px; opacity: .4; word-break: break-all; display: block; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <h1>正在打开 Paseo…</h1>
+  <p>如果桌面 App 没有自动弹出，点下面的按钮。</p>
+  <a class="btn primary" id="deep" href="#">打开 Paseo 桌面端</a>
+  <a class="btn secondary" id="web" href="#">在网页版打开（手机用这个）</a>
+  <code id="raw"></code>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var agent = q.get('a');
+  var server = q.get('s') || 'srv_Pgw37krviron';
+  var card = document.getElementById('card');
+  if (!agent || !/^[A-Za-z0-9_-]+$/.test(agent) || !/^[A-Za-z0-9_-]+$/.test(server)) {
+    card.innerHTML = '<h1 class="err">链接缺少会话参数</h1><p>正确格式：?a=&lt;agentId&gt;</p>';
+    return;
+  }
+  var deep = 'paseo://h/' + encodeURIComponent(server) + '/agent/' + encodeURIComponent(agent);
+  var web = 'https://app.paseo.sh/h/' + encodeURIComponent(server) + '/agent/' + encodeURIComponent(agent);
+  document.getElementById('deep').href = deep;
+  document.getElementById('web').href = web;
+  document.getElementById('raw').textContent = deep;
+  // 自动尝试唤起桌面端；被浏览器拦截时用户仍可手点按钮
+  setTimeout(function () { location.href = deep; }, 150);
+})();
+</script>
+</body>
+</html>
